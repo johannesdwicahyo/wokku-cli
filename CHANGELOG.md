@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 — 2026-12-02
+
+- `teams:members:add` now sends an invitation: the person joins once they accept (the API returns 202 with the invitation).
+- `teams:invitations` — your pending team invitations.
+- `teams:invitations:accept ID`, `teams:invitations:decline ID` — answer one without the dashboard.
+
 ## 0.11.0 — 2026-11-22
 
 - `bucket APP [--reveal]` — show an app's object storage bucket (endpoint, usage, keys; the secret only with `--reveal`).

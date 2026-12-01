@@ -38,7 +38,7 @@ Run `wokku --help` for the full list. ~30 first-class commands today, grouped:
 - **Object storage:** `bucket`, `bucket:create/resize/rotate/destroy`
 - **SSH keys:** `ssh-keys`, `ssh-keys:add/remove`
 - **Servers:** `servers`, `servers:info`, `servers:default` (multi-Dokku-host installs)
-- **Teams:** `teams`, `teams:members`, `teams:invite`, `teams:remove`
+- **Teams:** `teams`, `teams:create`, `teams:members`, `teams:members:add/remove/role`, `teams:invitations`, `teams:invitations:accept/decline`
 - **Logs:** `wokku logs APP --follow [--tail N]`
 - **Run:** `wokku run APP -- COMMAND` (one-off in a fresh container)
 
