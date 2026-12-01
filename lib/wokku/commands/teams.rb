@@ -34,7 +34,7 @@ register "teams:members", "List members of a team (usage: wokku teams:members TE
   end
 end
 
-register "teams:members:add", "Add a member to a team. Usage: wokku teams:members:add TEAM_ID --email EMAIL [--role member|admin]" do
+register "teams:members:add", "Invite a user to a team; they join once they accept. Usage: wokku teams:members:add TEAM_ID --email EMAIL [--role member|admin]" do
   team_id = ARGV.shift || abort("Usage: wokku teams:members:add TEAM_ID --email EMAIL [--role member|admin]")
   email = nil
   role  = "member"
@@ -47,8 +47,32 @@ register "teams:members:add", "Add a member to a team. Usage: wokku teams:member
   abort "Missing --email" if email.nil? || email.empty?
 
   data = api(:post, "/teams/#{team_id}/members", { email: email, role: role })
-  membership_id = data.is_a?(Hash) ? data["id"] : nil
-  Wokku::Output.status "Added member#{membership_id ? " (id=#{membership_id})" : ''}."
+  Wokku::Output.status "Invited #{email} as #{role}. They join once they accept (wokku teams:invitations)."
+  Wokku::Output.status "Invitation id=#{data['invitation_id']}, expires #{data['expires_at']}" if data.is_a?(Hash) && data["invitation_id"]
+end
+
+register "teams:invitations", "List team invitations addressed to you (usage: wokku teams:invitations)" do
+  data = api(:get, "/invitations")
+  rows = data.is_a?(Array) ? data : []
+  if rows.empty?
+    Wokku::Output.status "no pending invitations"
+    next
+  end
+  rows.each do |i|
+    Wokku::Output.status "#{i['id']}  #{i['team_name']}  #{i['role']}  from #{i['invited_by']}  expires #{i['expires_at']}"
+  end
+end
+
+register "teams:invitations:accept", "Accept a team invitation (usage: wokku teams:invitations:accept INVITATION_ID)" do
+  id = ARGV.shift || abort("Usage: wokku teams:invitations:accept INVITATION_ID (see `wokku teams:invitations`)")
+  data = api(:post, "/invitations/#{id}/accept")
+  Wokku::Output.status "Joined #{data.is_a?(Hash) ? data['team_name'] : 'the team'}."
+end
+
+register "teams:invitations:decline", "Decline a team invitation (usage: wokku teams:invitations:decline INVITATION_ID)" do
+  id = ARGV.shift || abort("Usage: wokku teams:invitations:decline INVITATION_ID (see `wokku teams:invitations`)")
+  api(:post, "/invitations/#{id}/decline")
+  Wokku::Output.status "Invitation declined."
 end
 
 register "teams:members:remove", "Remove a member from a team (usage: wokku teams:members:remove TEAM_ID MEMBERSHIP_ID)" do
