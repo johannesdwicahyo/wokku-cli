@@ -20,6 +20,21 @@ RSpec.describe "run commands" do
       expect(CliRunner.run("run", "a", "--", "true", api: fake).exit_code).to eq(0)
     end
 
+    it "with -it opens an interactive session over the terminal socket instead of polling" do
+      expect(Wokku::Commands::Shell).to receive(:run!)
+        .with(mode: "exec", target_kind: :app, target: "a", argv: ["bin/rails", "console"], force_tty: true)
+      CliRunner.run("run", "a", "-it", "--", "bin/rails", "console", api: fake)
+      expect(fake.calls).to be_empty
+    end
+
+    it "accepts -i -t and --interactive as the same flag" do
+      allow(Wokku::Commands::Shell).to receive(:run!)
+      CliRunner.run("run", "-i", "-t", "a", "--", "psql", api: fake)
+      CliRunner.run("run", "--interactive", "a", "--", "psql", api: fake)
+      expect(Wokku::Commands::Shell).to have_received(:run!)
+        .with(hash_including(target: "a", argv: ["psql"], force_tty: true)).twice
+    end
+
     it "aborts without a command" do
       expect(CliRunner.run("run", "a", api: fake).exit_code).not_to eq(0)
     end

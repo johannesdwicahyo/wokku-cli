@@ -2,9 +2,21 @@
 
 # --- One-off command in an ephemeral container ---
 # apps.run is async (202 {run_id}); poll runs.show to a terminal status.
-register "run", "Run a one-off command (usage: wokku run APP -- COMMAND [ARGS...], e.g. wokku run APP -- bin/rails db:migrate)" do
-  id = ARGV.shift || abort("Usage: wokku run APP -- COMMAND")
+register "run", "Run a one-off command (usage: wokku run APP [-it] -- COMMAND [ARGS...], e.g. wokku run APP -- bin/rails db:migrate; -it for an interactive console)" do
+  # -it / -i -t / --interactive: a live terminal session (rails console, psql)
+  # over the same socket as `wokku ps:exec -t`, instead of run-then-print.
+  flags = %w[-it -ti -i -t --interactive]
+  interactive = false
+  interactive = true while flags.include?(ARGV.first) && ARGV.shift
+  id = ARGV.shift || abort("Usage: wokku run APP [-it] -- COMMAND")
+  interactive = true while flags.include?(ARGV.first) && ARGV.shift
   ARGV.shift if ARGV.first == "--"
+  if interactive
+    argv = ARGV.shift(ARGV.length)
+    abort "Missing command. Example: wokku run APP -it -- bin/rails console" if argv.empty?
+    require "wokku/commands/shell" unless defined?(Wokku::Commands::Shell)
+    next Wokku::Commands::Shell.run!(mode: "exec", target_kind: :app, target: id, argv: argv, force_tty: true)
+  end
   cmd = ARGV.join(" ")
   ARGV.clear
   abort "Missing command. Example: wokku run APP -- bin/rails db:migrate" if cmd.strip.empty?
