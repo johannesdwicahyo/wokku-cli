@@ -40,7 +40,7 @@ Run `wokku --help` for the full list. ~30 first-class commands today, grouped:
 - **Servers:** `servers`, `servers:info`, `servers:default` (multi-Dokku-host installs)
 - **Teams:** `teams`, `teams:create`, `teams:members`, `teams:members:add/remove/role`, `teams:invitations`, `teams:invitations:accept/decline`
 - **Logs:** `wokku logs APP --follow [--tail N]`
-- **Run:** `wokku run APP -- COMMAND` (one-off in a fresh container)
+- **Run:** `wokku run APP -- COMMAND` (one-off in a fresh container; add `-it` for an interactive console)
 
 ## Global flags
 

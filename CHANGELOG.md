@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 — 2026-12-05
+
+- `run APP -it -- COMMAND`: an interactive session (rails console, psql) instead of run-then-print. `-i -t` and `--interactive` work too.
+
 ## 0.12.0 — 2026-12-02
 
 - `teams:members:add` now sends an invitation: the person joins once they accept (the API returns 202 with the invitation).
