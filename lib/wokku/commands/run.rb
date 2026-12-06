@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "shellwords"
+
 # --- One-off command in an ephemeral container ---
 # apps.run is async (202 {run_id}); poll runs.show to a terminal status.
 register "run", "Run a one-off command (usage: wokku run APP [-it] -- COMMAND [ARGS...], e.g. wokku run APP -- bin/rails db:migrate; -it for an interactive console)" do
@@ -17,7 +19,9 @@ register "run", "Run a one-off command (usage: wokku run APP [-it] -- COMMAND [A
     require "wokku/commands/shell" unless defined?(Wokku::Commands::Shell)
     next Wokku::Commands::Shell.run!(mode: "exec", target_kind: :app, target: id, argv: argv, force_tty: true)
   end
-  cmd = ARGV.join(" ")
+  # One argument is a shell string ("a && b"); several are re-quoted so
+  # `-- bin/rails runner 'puts(1)'` survives the server's /bin/sh -c.
+  cmd = ARGV.length == 1 ? ARGV.first : Shellwords.join(ARGV)
   ARGV.clear
   abort "Missing command. Example: wokku run APP -- bin/rails db:migrate" if cmd.strip.empty?
   started = api(:post, "/apps/#{id}/run", { command: cmd })

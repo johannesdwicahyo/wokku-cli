@@ -40,6 +40,9 @@ register "apps:create", "Create app (usage: wokku apps:create NAME [--server SER
   body[:add_dedicated_redis] = true if dedicated_redis
   data = api(:post, "/apps", body)
   Wokku::Output.status "Created app: #{data['name']} (id: #{data['id']})"
+  if box_size.nil? && data["box_size"] == "sleeping"
+    Wokku::Output.status "It starts on the free sleeping box. Pick a size with --box-size, or later: wokku ps:resize #{data['name']} web --memory MB --cpu N"
+  end
   Array(data["warnings"]).each { |w| Wokku::Output.warn(w) }
 end
 
