@@ -41,6 +41,20 @@ RSpec.describe "apps commands" do
     end
   end
 
+  describe "apps:create box size note" do
+    it "says the app starts on the free sleeping box when no size was given" do
+      fake.stub(:post, "/apps", returns: { "id" => 9, "name" => "gamma", "box_size" => "sleeping" })
+      result = CliRunner.run("apps:create", "gamma", "--server", "1", api: fake)
+      expect(result.stdout + result.stderr).to include("free sleeping box").and include("ps:resize")
+    end
+
+    it "stays quiet when a size was chosen" do
+      fake.stub(:post, "/apps", returns: { "id" => 9, "name" => "gamma", "box_size" => "medium" })
+      result = CliRunner.run("apps:create", "gamma", "--server", "1", "--box-size", "medium", api: fake)
+      expect(result.stdout + result.stderr).not_to include("free sleeping box")
+    end
+  end
+
   describe "apps:create server resolution" do
     it "auto-picks the single server when --server omitted" do
       fake.stub(:get, "/servers", returns: [{ "name" => "jkt-01", "host" => "h" }])

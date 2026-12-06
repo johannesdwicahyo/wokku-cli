@@ -14,6 +14,20 @@ RSpec.describe "run commands" do
       expect(result.exit_code).to eq(3)
     end
 
+    it "keeps each argument's quoting (the shell on the server re-splits the string)" do
+      fake.stub(:post, "/apps/a/run", returns: { "run_id" => "r1" })
+      fake.stub(:get, "/apps/a/runs/r1", returns: { "status" => "succeeded", "exit_code" => 0 })
+      CliRunner.run("run", "a", "--", "bin/rails", "runner", "puts(1)", api: fake)
+      expect(fake.calls.first.body).to eq(command: "bin/rails runner puts\\(1\\)")
+    end
+
+    it "passes a single quoted string through as shell (pipes, &&)" do
+      fake.stub(:post, "/apps/a/run", returns: { "run_id" => "r1" })
+      fake.stub(:get, "/apps/a/runs/r1", returns: { "status" => "succeeded", "exit_code" => 0 })
+      CliRunner.run("run", "a", "--", "bin/rails db:migrate && echo done", api: fake)
+      expect(fake.calls.first.body).to eq(command: "bin/rails db:migrate && echo done")
+    end
+
     it "exits 0 on success" do
       fake.stub(:post, "/apps/a/run", returns: { "run_id" => "r1" })
       fake.stub(:get, "/apps/a/runs/r1", returns: { "status" => "succeeded", "exit_code" => 0, "output" => "ok" })

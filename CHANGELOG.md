@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1 — 2026-12-07
+
+- `run APP -- CMD ARGS...` keeps each argument's quoting: `wokku run APP -- bin/rails runner 'puts(1)'` no longer fails with a shell syntax error. A single quoted string (`-- "a && b"`) still runs as shell.
+- `apps:create` without `--box-size` says the app starts on the free sleeping box and how to resize it.
+
 ## 0.13.0 — 2026-12-05
 
 - `run APP -it -- COMMAND`: an interactive session (rails console, psql) instead of run-then-print. `-i -t` and `--interactive` work too.
