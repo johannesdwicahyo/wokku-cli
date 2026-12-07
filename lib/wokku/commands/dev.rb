@@ -63,8 +63,10 @@ register "dev",
 
   if env["DATABASE_URL"].to_s.start_with?("postgres")
     db = URI.parse(env["DATABASE_URL"])
+    userinfo = db.userinfo # uri >= 1.0.3 clears userinfo on host=; keep the credentials
     db.host = "localhost"
     db.port = local_port
+    db.userinfo = userinfo if userinfo
 
     if readwrite
       warn "⚠️  --rw MODE: writes will hit PROD database. 5s to Ctrl-C..."
