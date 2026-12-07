@@ -34,6 +34,20 @@ RSpec.describe "run commands" do
       expect(CliRunner.run("run", "a", "--", "true", api: fake).exit_code).to eq(0)
     end
 
+    it "warns on stderr when the output hit the 64 KB tail cap" do
+      fake.stub(:post, "/apps/a/run", returns: { "run_id" => "r1" })
+      fake.stub(:get, "/apps/a/runs/r1", returns: { "status" => "succeeded", "exit_code" => 0, "output" => "x" * 65_536 })
+      r = CliRunner.run("run", "a", "--", "true", api: fake)
+      expect(r.stderr).to include("only the last 64 KB")
+      expect(r.stdout.bytesize).to be >= 65_536
+    end
+
+    it "does not warn for short output" do
+      fake.stub(:post, "/apps/a/run", returns: { "run_id" => "r1" })
+      fake.stub(:get, "/apps/a/runs/r1", returns: { "status" => "succeeded", "exit_code" => 0, "output" => "ok" })
+      expect(CliRunner.run("run", "a", "--", "true", api: fake).stderr).not_to include("64 KB")
+    end
+
     it "with -it opens an interactive session over the terminal socket instead of polling" do
       expect(Wokku::Commands::Shell).to receive(:run!)
         .with(mode: "exec", target_kind: :app, target: "a", argv: ["bin/rails", "console"], force_tty: true)

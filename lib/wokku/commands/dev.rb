@@ -59,7 +59,15 @@ register "dev",
   end
 
   env_data = api(:get, "/apps/#{id}/config")
-  env = env_data.is_a?(Hash) ? env_data.dup : {}
+  # GET /config wraps the vars: {"config" => {...}, "masked" => bool}. Spawn needs
+  # a flat String => String env (the envelope crashed Process.spawn, 0.13.1).
+  if env_data.is_a?(Hash) && env_data["masked"]
+    Process.kill("TERM", tunnel_pid) rescue nil
+    api(:delete, "/apps/#{id}/dev_sessions/#{session_id}") rescue nil
+    abort "Config values are masked for this token (viewer access); wokku dev needs a member token."
+  end
+  vars = env_data.is_a?(Hash) ? (env_data["config"] || env_data) : {}
+  env = vars.each_with_object({}) { |(k, v), h| h[k.to_s] = v.to_s unless v.nil? }
 
   if env["DATABASE_URL"].to_s.start_with?("postgres")
     db = URI.parse(env["DATABASE_URL"])
