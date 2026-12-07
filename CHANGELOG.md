@@ -4,6 +4,7 @@
 
 - `run APP -- CMD ARGS...` keeps each argument's quoting: `wokku run APP -- bin/rails runner 'puts(1)'` no longer fails with a shell syntax error. A single quoted string (`-- "a && b"`) still runs as shell.
 - `apps:create` without `--box-size` says the app starts on the free sleeping box and how to resize it.
+- `dev` keeps the database username and password when it points DATABASE_URL at the tunnel. Newer Ruby `uri` versions dropped them, so the app connected without credentials.
 
 ## 0.13.0 — 2026-12-05
 
