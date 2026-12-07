@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 — 2026-12-07
+
+- New `storage APP`, `storage:add APP PATH`, `storage:remove APP PATH`: list, add and remove an app's persistent data folders, with paid disk and usage. `--json` works on all three.
+
 ## 0.13.2 — 2026-12-07
 
 - `dev APP -- CMD` no longer crashes with "no implicit conversion of Hash into String". It used the whole config response as the environment, so it also never found DATABASE_URL to point at the tunnel. It now unwraps the config, and with a viewer token (masked values) it says so instead of running.

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # --- Object storage (one S3-compatible bucket per app) ---
-# Named "bucket" so it can't be confused with the old volume `storage` API.
+# Named "bucket" so it is not confused with `storage`, which manages on-disk data folders.
 # The S3_* / AWS_* env vars are set on the app automatically.
 
 
