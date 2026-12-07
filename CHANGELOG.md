@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.2 — 2026-12-07
+
+- `dev APP -- CMD` no longer crashes with "no implicit conversion of Hash into String". It used the whole config response as the environment, so it also never found DATABASE_URL to point at the tunnel. It now unwraps the config, and with a viewer token (masked values) it says so instead of running.
+- `run` says so on stderr when the output reached the platform's 64 KB tail limit, instead of silently dropping the start.
+
 ## 0.13.1 — 2026-12-07
 
 - `run APP -- CMD ARGS...` keeps each argument's quoting: `wokku run APP -- bin/rails runner 'puts(1)'` no longer fails with a shell syntax error. A single quoted string (`-- "a && b"`) still runs as shell.
