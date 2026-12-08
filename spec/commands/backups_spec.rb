@@ -38,6 +38,30 @@ RSpec.describe "backups commands" do
     expect(fake.calls.last.path).to eq("/databases/db1/backups/b1/restore")
   end
 
+  it "backups:restore --to-copy POSTs restore_copy with no prompt" do
+    fake.stub(:post, "/databases/db1/backups/b1/restore_copy", returns: { "copy" => { "id" => "c1", "name" => "db1-copy", "status" => "creating" }, "message" => "Restoring into a temporary copy." })
+    result = CliRunner.run("backups:restore", "db1", "b1", "--to-copy", api: fake, stdin: "")
+    expect(result.exit_code).to eq(0)
+    expect(result.stdout).to include("Restoring into a temporary copy.")
+    expect(fake.calls.last.path).to eq("/databases/db1/backups/b1/restore_copy")
+    expect(fake.calls.map(&:path)).not_to include("/databases/db1/backups/b1/restore")
+  end
+
+  it "backups:restore --to-copy works before the positional args" do
+    fake.stub(:post, "/databases/db1/backups/b1/restore_copy", returns: { "message" => "ok" })
+    expect(CliRunner.run("backups:restore", "--to-copy", "db1", "b1", api: fake, stdin: "").exit_code).to eq(0)
+    expect(fake.calls.last.path).to eq("/databases/db1/backups/b1/restore_copy")
+  end
+
+  it "backups:restore --to-copy falls back to a default message" do
+    fake.stub(:post, "/databases/db1/backups/b1/restore_copy", returns: { "copy" => { "id" => "c1" } })
+    expect(CliRunner.run("backups:restore", "db1", "b1", "--to-copy", api: fake).stdout).to include("Restoring into a temporary copy.")
+  end
+
+  it "backups:restore usage text mentions --to-copy" do
+    expect(Wokku::Registry::COMMANDS.fetch("backups:restore")[:desc]).to include("--to-copy")
+  end
+
   it "backups:restore cancels on anything but y" do
     result = CliRunner.run("backups:restore", "db1", "b1", api: fake, stdin: "n\n")
     expect(result.exit_code).not_to eq(0)
