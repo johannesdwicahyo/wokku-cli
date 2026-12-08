@@ -36,6 +36,7 @@ Run `wokku --help` for the full list. ~30 first-class commands today, grouped:
 - **Domains + SSL:** `domains`, `domains:add/remove/clear`, `certs:enable`, `certs:disable`
 - **Databases:** `databases`, `databases:create/destroy/link/unlink/info`, `backups`, `backups:create/restore`
 - **Object storage:** `bucket`, `bucket:create/resize/rotate/destroy`
+- **Data folders:** `storage`, `storage:add`, `storage:remove` (persistent folders inside the app, e.g. `wokku storage:add myapp /app/uploads`; removing a folder keeps its data)
 - **SSH keys:** `ssh-keys`, `ssh-keys:add/remove`
 - **Servers:** `servers`, `servers:info`, `servers:default` (multi-Dokku-host installs)
 - **Teams:** `teams`, `teams:create`, `teams:members`, `teams:members:add/remove/role`, `teams:invitations`, `teams:invitations:accept/decline`
