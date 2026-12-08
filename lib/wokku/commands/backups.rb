@@ -42,6 +42,8 @@ register "backups:restore", "Restore a backup — overwrites the database, or --
   if to_copy
     data = api(:post, "/databases/#{db}/backups/#{backup_id}/restore_copy")
     Wokku::Output.status((data.is_a?(Hash) && data["message"]) || "Restoring into a temporary copy.")
+    name = data.is_a?(Hash) && data.dig("copy", "name")
+    Wokku::Output.status("Copy: #{name} (RESTORED_DATABASE_URL on your app)") if name
     next
   end
   print "Are you sure you want to overwrite #{db} with backup #{backup_id}? (y/N): "

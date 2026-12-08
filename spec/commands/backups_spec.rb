@@ -43,6 +43,7 @@ RSpec.describe "backups commands" do
     result = CliRunner.run("backups:restore", "db1", "b1", "--to-copy", api: fake, stdin: "")
     expect(result.exit_code).to eq(0)
     expect(result.stdout).to include("Restoring into a temporary copy.")
+    expect(result.stdout).to include("Copy: db1-copy (RESTORED_DATABASE_URL on your app)")
     expect(fake.calls.last.path).to eq("/databases/db1/backups/b1/restore_copy")
     expect(fake.calls.map(&:path)).not_to include("/databases/db1/backups/b1/restore")
   end
