@@ -35,9 +35,17 @@ register "backups:download", "Download a backup, or print its URL (usage: wokku 
   Wokku::Output.status "Saved #{out}"
 end
 
-register "backups:restore", "Restore a backup — overwrites the database (usage: wokku backups:restore DB BACKUP_ID)" do
-  db = ARGV.shift || abort("Usage: wokku backups:restore DB BACKUP_ID")
+register "backups:restore", "Restore a backup — overwrites the database, or --to-copy restores into a temporary 24 h copy (usage: wokku backups:restore DB BACKUP_ID [--to-copy])" do
+  to_copy = !ARGV.delete("--to-copy").nil?
+  db = ARGV.shift || abort("Usage: wokku backups:restore DB BACKUP_ID [--to-copy]")
   backup_id = ARGV.shift || abort("Missing BACKUP_ID")
+  if to_copy
+    data = api(:post, "/databases/#{db}/backups/#{backup_id}/restore_copy")
+    Wokku::Output.status((data.is_a?(Hash) && data["message"]) || "Restoring into a temporary copy.")
+    name = data.is_a?(Hash) && data.dig("copy", "name")
+    Wokku::Output.status("Copy: #{name} (RESTORED_DATABASE_URL on your app)") if name
+    next
+  end
   print "Are you sure you want to overwrite #{db} with backup #{backup_id}? (y/N): "
   abort "Cancelled." unless $stdin.gets.to_s.strip.downcase == "y"
   data = api(:post, "/databases/#{db}/backups/#{backup_id}/restore")

@@ -34,7 +34,7 @@ Run `wokku --help` for the full list. ~30 first-class commands today, grouped:
 - **Process:** `ps`, `ps:start/stop/restart/scale/rebuild`, `redeploy`
 - **Config:** `config`, `config:set`, `config:get`, `config:unset`, `config:export`
 - **Domains + SSL:** `domains`, `domains:add/remove/clear`, `certs:enable`, `certs:disable`
-- **Databases:** `databases`, `databases:create/destroy/link/unlink/info`, `backups`, `backups:create/restore`
+- **Databases:** `databases`, `databases:create/destroy/link/unlink/info`, `backups`, `backups:create/restore` (`backups:restore DB BACKUP_ID --to-copy` restores into a temporary 24 h copy instead of overwriting)
 - **Object storage:** `bucket`, `bucket:create/resize/rotate/destroy`
 - **Data folders:** `storage`, `storage:add`, `storage:remove` (persistent folders inside the app, e.g. `wokku storage:add myapp /app/uploads`; removing a folder keeps its data)
 - **SSH keys:** `ssh-keys`, `ssh-keys:add/remove`
