@@ -12,7 +12,11 @@ register "apps:rename", "Rename an app (usage: wokku apps:rename APP NEW_NAME [-
     abort "Aborted." unless answer == "y"
   end
   data = api(:patch, "/apps/#{id}/rename", { name: new_name })
-  Wokku::Output.status "Renamed to #{(data.is_a?(Hash) ? data['name'] : new_name)}."
+  if data.is_a?(Hash) && data["status"] == "renaming"
+    Wokku::Output.status data["message"] || "Renaming to #{new_name} in the background."
+  else
+    Wokku::Output.status "Renamed to #{(data.is_a?(Hash) ? data['name'] : new_name)}."
+  end
 end
 
 register "apps:clone", "Clone an app config (no env vars/data carried). Usage: wokku apps:clone APP NEW_NAME [--no-skip-deploy]" do
