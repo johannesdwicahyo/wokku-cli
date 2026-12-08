@@ -12,6 +12,14 @@ RSpec.describe "apps lifecycle commands" do
       expect(result.stdout).to match(/renamed/i)
     end
 
+    it "says it is renaming in the background on a 202 (app with data folders)" do
+      fake.stub(:patch, "/apps/myapp/rename", returns: { "id" => "x", "name" => "renamed", "status" => "renaming", "message" => "Renaming. Data folders are copied first." })
+      result = CliRunner.run("apps:rename", "myapp", "renamed", "--force", api: fake)
+      expect(result.exit_code).to eq(0)
+      expect(result.stdout).to include("Data folders are copied first")
+      expect(result.stdout).not_to include("Renamed to")
+    end
+
     it "aborts when args missing" do
       result = CliRunner.run("apps:rename", "myapp", api: fake)
       expect(result.exit_code).not_to eq(0)
