@@ -28,16 +28,18 @@ register "drains:add", "Add a log drain (usage: wokku drains:add APP URL [--toke
     end
   end
   Wokku::Output.render(api(:post, "/apps/#{app}/log_drains", body)) do |d|
-    puts "Added log drain #{d['id']} (#{d['kind']}): #{d['url']}"
+    Wokku::Output.status "Added log drain #{d['id']} (#{d['kind']}): #{d['url']}"
   end
 end
 
 register "drains:remove", "Remove a log drain (usage: wokku drains:remove APP DRAIN_ID)" do
   app = ARGV.shift || abort("Usage: wokku drains:remove APP DRAIN_ID")
   id = ARGV.shift || abort("Usage: wokku drains:remove APP DRAIN_ID")
+  list = api(:get, "/apps/#{app}/log_drains")
+  abort("No log drain '#{id}' on app #{app}") unless list.is_a?(Array) && list.any? { |d| d["id"] == id }
   res = api(:delete, "/apps/#{app}/log_drains/#{id}")
   # The server answers 200 {message} or 204 (empty body); normalise for --json.
   Wokku::Output.render(res.is_a?(Hash) && res.any? ? res : { "id" => id, "removed" => true }) do
-    puts "Removed log drain #{id}"
+    Wokku::Output.status "Removed log drain #{id}"
   end
 end

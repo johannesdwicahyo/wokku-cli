@@ -66,6 +66,7 @@ RSpec.describe "drains (log drain) commands" do
 
   describe "drains:remove" do
     it "DELETEs the drain (200 with message)" do
+      fake.stub(:get, "/apps/my-app/log_drains", returns: [ drain ])
       fake.stub(:delete, "/apps/my-app/log_drains/d1", returns: { "message" => "removed" })
       result = CliRunner.run("drains:remove", "my-app", "d1", api: fake)
       expect(result.exit_code).to eq(0)
@@ -73,10 +74,32 @@ RSpec.describe "drains (log drain) commands" do
     end
 
     it "handles an empty 204 body, and --json" do
+      fake.stub(:get, "/apps/my-app/log_drains", returns: [ drain ])
       fake.stub(:delete, "/apps/my-app/log_drains/d1", returns: "")
       expect(CliRunner.run("drains:remove", "my-app", "d1", api: fake).exit_code).to eq(0)
       out = CliRunner.run("drains:remove", "my-app", "d1", api: fake, json: true).stdout
       expect(JSON.parse(out)).to eq({ "id" => "d1", "removed" => true })
+    end
+
+    it "says the drain is unknown (not the app) and does not DELETE" do
+      fake.stub(:get, "/apps/my-app/log_drains", returns: [ drain ])
+      result = CliRunner.run("drains:remove", "my-app", "badid", api: fake)
+      expect(result.exit_code).not_to eq(0)
+      expect(result.stderr).to include("No log drain \x27badid\x27 on app my-app")
+      expect(fake.calls.map(&:method)).not_to include(:delete)
+    end
+
+    it "reports an unknown app" do
+      fake.stub(:get, "/apps/nope/log_drains", raises: Wokku::ApiClient::Error.new("No app named \x27nope\x27"))
+      result = CliRunner.run("drains:remove", "nope", "d1", api: fake)
+      expect(result.exit_code).not_to eq(0)
+      expect(result.stderr).to include("No app named \x27nope\x27")
+    end
+
+    it "is silent with --quiet" do
+      fake.stub(:get, "/apps/my-app/log_drains", returns: [ drain ])
+      fake.stub(:delete, "/apps/my-app/log_drains/d1", returns: "")
+      expect(CliRunner.run("drains:remove", "my-app", "d1", api: fake, quiet: true).stdout).to eq("")
     end
 
     it "aborts without DRAIN_ID" do
