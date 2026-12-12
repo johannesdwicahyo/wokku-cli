@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New `drains APP`, `drains:add APP URL [--token TOKEN] [--kind https|syslog]`, `drains:remove APP DRAIN_ID`: manage an app's log drains. The kind is inferred from the URL scheme; the token is sent but never printed. `--json` works on all three.
+
 ## 0.14.0 — 2026-12-07
 
 - New `storage APP`, `storage:add APP PATH`, `storage:remove APP PATH`: list, add and remove an app's persistent data folders, with paid disk and usage. `--json` works on all three.
