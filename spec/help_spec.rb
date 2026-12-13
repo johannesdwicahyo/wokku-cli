@@ -12,6 +12,7 @@ RSpec.describe "wokku --help" do
       config config:get config:set config:unset
       deploy
       domains domains:add domains:clear domains:remove
+      drains drains:add drains:remove
       logs
       ps:rebuild ps:restart ps:scale ps:start ps:stop
       redeploy

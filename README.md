@@ -37,6 +37,7 @@ Run `wokku --help` for the full list. ~30 first-class commands today, grouped:
 - **Databases:** `databases`, `databases:create/destroy/link/unlink/info`, `backups`, `backups:create/restore` (`backups:restore DB BACKUP_ID --to-copy` restores into a temporary 24 h copy instead of overwriting)
 - **Object storage:** `bucket`, `bucket:create/resize/rotate/destroy`
 - **Data folders:** `storage`, `storage:add`, `storage:remove` (persistent folders inside the app, e.g. `wokku storage:add myapp /app/uploads`; removing a folder keeps its data)
+- **Log drains:** `drains APP`, `drains:add APP URL [--token TOKEN]`, `drains:remove APP DRAIN_ID` (forward logs to an `https://` or `syslog+tls://` endpoint; the URL is shown masked and the token is never shown)
 - **SSH keys:** `ssh-keys`, `ssh-keys:add/remove`
 - **Servers:** `servers`, `servers:info`, `servers:default` (multi-Dokku-host installs)
 - **Teams:** `teams`, `teams:create`, `teams:members`, `teams:members:add/remove/role`, `teams:invitations`, `teams:invitations:accept/decline`
