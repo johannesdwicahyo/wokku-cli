@@ -25,6 +25,48 @@ RSpec.describe "logs command" do
     path: "/apps/5/logs?lines=100",
     fake_response: ["line1", "line2"]
 
+  describe "durable hash entries" do
+    let(:durable) do
+      {
+        "logs" => [
+          { "ts" => "2026-12-12T19:19:01+07:00", "container" => "web.1", "level" => "info", "line" => "Booting" },
+          { "ts" => "2026-12-12T19:19:02+07:00", "container" => "web.1", "level" => "error", "line" => "Boom" }
+        ],
+        "source" => "durable"
+      }
+    end
+
+    it "prints `ts container line` per entry, never a Ruby hash" do
+      fake.stub(:get, "/apps/5/logs?lines=100", returns: durable)
+      result = CliRunner.run("logs", "5", api: fake)
+      expect(result.exit_code).to eq(0)
+      expect(result.stdout).to eq(
+        "2026-12-12T19:19:01+07:00 web.1 Booting\n" \
+        "2026-12-12T19:19:02+07:00 web.1 Boom\n"
+      )
+      expect(result.stdout).not_to include("=>")
+    end
+  end
+
+  describe "live string entries" do
+    it "prints string entries unchanged" do
+      fake.stub(:get, "/apps/5/logs?lines=100", returns: { "logs" => ["plain one", "plain two"], "source" => "live" })
+      result = CliRunner.run("logs", "5", api: fake)
+      expect(result.exit_code).to eq(0)
+      expect(result.stdout).to eq("plain one\nplain two\n")
+    end
+  end
+
+  describe "--json with durable entries" do
+    it "returns the raw JSON response" do
+      payload = { "logs" => [{ "ts" => "t", "container" => "c", "level" => "info", "line" => "l" }], "source" => "durable" }
+      fake.stub(:get, "/apps/5/logs?lines=100", returns: payload)
+      result = CliRunner.run("logs", "5", "--json", api: fake)
+      expect(result.exit_code).to eq(0)
+      expect(JSON.parse(result.stdout)).to eq(payload)
+    end
+  end
+
   describe "--follow" do
     it "streams chunks via ApiClient#stream" do
       fake = FakeApiClient.new

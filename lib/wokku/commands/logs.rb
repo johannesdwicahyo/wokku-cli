@@ -19,11 +19,16 @@ register "logs", "View logs (usage: wokku logs APP [--lines N] [--follow|-f])" d
     end
   else
     data = api(:get, "/apps/#{id}/logs?lines=#{lines}")
+    # Durable entries are hashes ({ts, container, line, ...}); live fallback
+    # entries are plain strings. Format both here so no branch puts a Hash.
+    format_line = lambda do |l|
+      l.is_a?(Hash) ? "#{l["ts"]} #{l["container"]} #{l["line"]}" : l.to_s
+    end
     Wokku::Output.render(data) do |d|
       if d.is_a?(Array)
-        d.each { |l| puts l }
+        d.each { |l| puts format_line.call(l) }
       elsif d.is_a?(Hash) && d["logs"]
-        puts d["logs"]
+        d["logs"].each { |l| puts format_line.call(l) }
       else
         puts_json d
       end
