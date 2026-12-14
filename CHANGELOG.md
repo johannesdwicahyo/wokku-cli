@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.1 — 2026-12-14
 
 - `logs APP` prints log lines (`ts container line`) instead of raw Ruby hashes in text mode. Live fallback string lines are unchanged. `--json` and `--follow` are unaffected.
 
