@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `logs APP` prints log lines (`ts container line`) instead of raw Ruby hashes in text mode. Live fallback string lines are unchanged. `--json` and `--follow` are unaffected.
+
 ## 0.16.0 — 2026-12-13
 
 - New `drains APP`, `drains:add APP URL [--token TOKEN] [--kind https|syslog]`, `drains:remove APP DRAIN_ID`: manage an app's log drains. The kind is inferred from the URL scheme; the token is sent but never printed. `--json` works on all three.
