@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 — 2026-12-15
+
+- New `errors APP [--all]`, `errors:show ID`, `errors:resolve ID`, `errors:ignore ID`: read and triage an app's tracked errors (wokkud errors). `errors` lists open issues (id, count, 24h, release, last seen, title; `--all` adds status). `errors:show` prints the title, culprit, the in-app frames with their context lines, the release and the event id. `--json` works on all four.
+
 ## 0.16.1 — 2026-12-14
 
 - `logs APP` prints log lines (`ts container line`) instead of raw Ruby hashes in text mode. Live fallback string lines are unchanged. `--json` and `--follow` are unaffected.
