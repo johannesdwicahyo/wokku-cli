@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 — 2026-12-16
+
+- `monitor APP [--range 24h|7d|30d]` now prints the 5xx share of requests over the chosen range and one `ALERT <kind> since <time>` line per open traffic alert (`errors_high`, `slow`). An unknown `--range` aborts with the usage line. `--json` now prints the API response (before, it printed nothing).
+
 ## 0.17.0 — 2026-12-15
 
 - New `errors APP [--all]`, `errors:show ID`, `errors:resolve ID`, `errors:ignore ID`: read and triage an app's tracked errors (wokkud errors). `errors` lists open issues (id, count, 24h, release, last seen, title; `--all` adds status). `errors:show` prints the title, culprit, the in-app frames with their context lines, the release and the event id. `--json` works on all four.
