@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 # --- Health checks ---
-register "checks", "Show Dokku health check config (usage: wokku checks APP)" do
+register "checks", "Retired: use `wokku health APP` (usage: wokku checks APP)" do
   id = ARGV.shift || abort("Usage: wokku checks APP")
   data = api(:get, "/apps/#{id}/checks")
   Wokku::Output.render(data) { |d| puts_json d }
 end
 
-register "checks:set", "Update health check settings (usage: wokku checks:set APP [--enabled BOOL] [--wait N] [--timeout N] [--attempts N] [--path PATH])" do
+register "checks:set", "Retired: use `wokku health:set APP auto|off|/path`" do
   id = ARGV.shift || abort("Usage: wokku checks:set APP [flags]")
   body = {}
   while arg = ARGV.shift

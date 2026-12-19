@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0 — 2026-12-19
+
+- New `health APP` and `health:set APP auto|off|/path`: show or set an app's health check (health-checked deploys). `health` prints `health check: auto`, `health check: path /up`, or `health check: off` — with the date and reason when Wokku turned it off automatically. `health:set` takes `auto`, `off` or a path starting with `/`; the change takes effect on the next deploy or restart. `--json` works on both.
+- `checks` and `checks:set` are retired (the API now refuses them and points at the new setting); their help text points at `health` / `health:set`.
+
 ## 0.18.0 — 2026-12-16
 
 - `monitor APP [--range 24h|7d|30d]` now prints the 5xx share of requests over the chosen range and one `ALERT <kind> since <time>` line per open traffic alert (`errors_high`, `slow`). An unknown `--range` aborts with the usage line. `--json` now prints the API response (before, it printed nothing).
