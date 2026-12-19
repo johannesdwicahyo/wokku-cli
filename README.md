@@ -39,6 +39,7 @@ Run `wokku --help` for the full list. ~30 first-class commands today, grouped:
 - **Data folders:** `storage`, `storage:add`, `storage:remove` (persistent folders inside the app, e.g. `wokku storage:add myapp /app/uploads`; removing a folder keeps its data)
 - **Log drains:** `drains APP`, `drains:add APP URL [--token TOKEN]`, `drains:remove APP DRAIN_ID` (forward logs to an `https://` or `syslog+tls://` endpoint; the URL is shown masked and the token is never shown)
 - **Errors:** `errors APP [--all]`, `errors:show ID`, `errors:resolve ID`, `errors:ignore ID` (Sentry-compatible error tracking; apps get `SENTRY_DSN` automatically)
+- **Health checks:** `health APP`, `health:set APP auto|off|/path` (deploys wait until the new version answers)
 - **Monitor:** `monitor APP [--range 24h|7d|30d]` (requests, latency, 5xx %, open traffic alerts, slow URLs)
 - **SSH keys:** `ssh-keys`, `ssh-keys:add/remove`
 - **Servers:** `servers`, `servers:info`, `servers:default` (multi-Dokku-host installs)
