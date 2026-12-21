@@ -9,7 +9,7 @@ def errors_list(v) = v.is_a?(Array) ? v : []
 register "errors", "List an app's open errors (usage: wokku errors APP [--all])" do
   all = ARGV.delete("--all")
   app = ARGV.shift || abort("Usage: wokku errors APP [--all]")
-  issues = api(:get, all ? "/apps/#{app}/issues" : "/apps/#{app}/issues?status=open")
+  issues = all ? api(:get, "/apps/#{app}/issues") : api(:get, "/apps/#{app}/issues?status=open")
   Wokku::Output.render(issues) do |list|
     next puts(all ? "No errors." : "No open errors.") if list.empty?
 
@@ -48,12 +48,17 @@ register "errors:show", "Show one error with its stack trace (usage: wokku error
   end
 end
 
-{ "resolve" => "Resolved", "ignore" => "Ignored" }.each do |verb, done|
-  register "errors:#{verb}", "#{verb.capitalize} an error (usage: wokku errors:#{verb} ID)" do
-    id = ARGV.shift || abort("Usage: wokku errors:#{verb} ID")
-    status = verb == "resolve" ? "resolved" : "ignored"
-    Wokku::Output.render(api(:patch, "/issues/#{id}", { status: status })) do |i|
-      Wokku::Output.status "#{done} #{i['title']}"
-    end
+def set_error_status(verb, status)
+  id = ARGV.shift || abort("Usage: wokku errors:#{verb} ID")
+  Wokku::Output.render(api(:patch, "/issues/#{id}", { status: status })) do |i|
+    Wokku::Output.status "#{status.capitalize} #{i['title']}"
   end
+end
+
+register "errors:resolve", "Resolve an error (usage: wokku errors:resolve ID)" do
+  set_error_status("resolve", "resolved")
+end
+
+register "errors:ignore", "Ignore an error (usage: wokku errors:ignore ID)" do
+  set_error_status("ignore", "ignored")
 end
