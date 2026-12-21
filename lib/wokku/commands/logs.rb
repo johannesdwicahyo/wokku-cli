@@ -27,6 +27,9 @@ register "logs", "View logs (usage: wokku logs APP [--lines N] [--follow|-f])" d
     Wokku::Output.render(data) do |d|
       if d.is_a?(Array)
         d.each { |l| puts format_line.call(l) }
+      elsif d.is_a?(Hash) && d["logs"].is_a?(String)
+        # Live fallback (no stored lines yet): the host's raw output, one string.
+        puts d["logs"]
       elsif d.is_a?(Hash) && d["logs"]
         d["logs"].each { |l| puts format_line.call(l) }
       else
