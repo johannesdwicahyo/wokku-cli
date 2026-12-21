@@ -55,6 +55,15 @@ RSpec.describe "logs command" do
       expect(result.exit_code).to eq(0)
       expect(result.stdout).to eq("plain one\nplain two\n")
     end
+
+    # The API's live fallback (no stored lines yet) renders the host's raw
+    # output as ONE string, not an array: `.each` crashed on it in 0.19.0.
+    it "prints a live string body as-is" do
+      fake.stub(:get, "/apps/5/logs?lines=100", returns: { "logs" => "plain one\nplain two\n", "source" => "live" })
+      result = CliRunner.run("logs", "5", api: fake)
+      expect(result.exit_code).to eq(0)
+      expect(result.stdout).to eq("plain one\nplain two\n")
+    end
   end
 
   describe "--json with durable entries" do
