@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.1 — 2026-12-21
+
+- `logs APP` no longer crashes with `undefined method 'each' for an instance of String` when the app has no stored log lines yet; it prints the live output the API falls back to.
+
 ## 0.19.0 — 2026-12-19
 
 - New `health APP` and `health:set APP auto|off|/path`: show or set an app's health check (health-checked deploys). `health` prints `health check: auto`, `health check: path /up`, or `health check: off` — with the date and reason when Wokku turned it off automatically. `health:set` takes `auto`, `off` or a path starting with `/`; the change takes effect on the next deploy or restart. `--json` works on both.
